@@ -2,6 +2,12 @@
 
 Another reactive frontend library, but with fine-grained model.
 
+Inspired by [Lit](https://lit.dev) and [Solid](https://www.solidjs.com), this tool is not made of Virtual DOM, only JavaScript (TypeScript instead) and Signals based-system.
+
+So, you can use the "_signal/effect_" pattern to build UI components.
+
+The goal this is project is simple: **BACK TO BASICS**!
+
 ## License
 
 ```

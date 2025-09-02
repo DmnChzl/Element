@@ -1,6 +1,6 @@
 {
   "name": "@dmnchzl/element",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Another reactive frontend library, but with fine-grained model.",
   "author": "Damien Chazoule <dmnchzl@pm.me>",
   "repository": "https://github.com/dmnchzl/element.git",
