@@ -52,15 +52,30 @@ const DOM_PROPS = new Set([
   'value'
 ]);
 
+// Determines if an attribute is a DOM event
 const isEventAttribute = (attr: string): boolean => DOM_EVENTS.has(attr);
+// Determines if an attribute is a DOM property
 const isPropAttribute = (attr: string): boolean => DOM_PROPS.has(attr);
 
+/**
+ * Determines the binding type based on the attribute name
+ *
+ * @param {string} attr Attribute name
+ * @returns {BindingType} Corresponding binding type
+ */
 function getBindingType(attr: string): BindingType {
   if (isEventAttribute(attr)) return 'event';
   if (isPropAttribute(attr)) return 'property';
   return 'attribute';
 }
 
+/**
+ * Traverses a DOM tree to find all bindings
+ * Bindings are identified by HTML comments of the form <!--binding-x-->
+ *
+ * @param {Node} root Root node to traverse
+ * @returns {Binding[]} List of found bindings, sorted by index
+ */
 function createBindings(root: Node): Binding[] {
   let bindings: Binding[] = [];
 
@@ -109,6 +124,7 @@ function createBindings(root: Node): Binding[] {
   return bindings.sort((a, b) => a.index - b.index);
 }
 
+// Resolves a value that may be a function
 function resolveValue(raw: unknown): PrimitiveValue | Node {
   try {
     if (typeof raw === 'function') {
@@ -127,6 +143,12 @@ function resolveValue(raw: unknown): PrimitiveValue | Node {
   }
 }
 
+/**
+ * Applies all bindings to their respective DOM nodes
+ *
+ * @param {Array<Binding>} bindings List of bindings to apply
+ * @param {Array<TemplateValue>} values Interpolated values from the template
+ */
 function applyAllBindings(bindings: Binding[], values: TemplateValue[]) {
   bindings.forEach(binding => {
     const raw = values[binding.index];
@@ -144,11 +166,23 @@ function applyAllBindings(bindings: Binding[], values: TemplateValue[]) {
   });
 }
 
+/**
+ * Applies an attribute binding
+ *
+ * @param {Binding} binding Binding configuration
+ * @param {PrimitiveValue} value Value to apply
+ */
 function applyAttributeBinding(binding: Binding, value: PrimitiveValue) {
   const element = binding.node as Element;
   element.setAttribute(binding.key, String(value));
 }
 
+/**
+ * Applies an event binding
+ *
+ * @param {Binding} binding Binding configuration
+ * @param {EventHandler} value Event handler to apply
+ */
 function applyEventBinding(binding: Binding, value: EventHandler) {
   const element = binding.node as Element;
   element.removeAttribute(`on${binding.key}`);
@@ -172,6 +206,12 @@ function applyEventBinding(binding: Binding, value: EventHandler) {
   }
 }
 
+/**
+ * Applies a property binding
+ *
+ * @param {Binding} binding Binding configuration
+ * @param {PrimitiveValue} value Value to apply to the property
+ */
 function applyPropertyBinding(binding: Binding, value: PrimitiveValue) {
   const element = binding.node as Element;
   if (value) {
@@ -181,6 +221,12 @@ function applyPropertyBinding(binding: Binding, value: PrimitiveValue) {
   }
 }
 
+/**
+ * Creates a text node from various input types
+ *
+ * @param {PrimitiveValue | Node} value The value to convert to a text node
+ * @returns {Node} A text node
+ */
 function createTextNode(value: PrimitiveValue | Node): Node {
   if (value instanceof DocumentFragment) {
     const wrapper = document.createElement('span');
@@ -196,6 +242,12 @@ function createTextNode(value: PrimitiveValue | Node): Node {
   return document.createTextNode('');
 }
 
+/**
+ * Applies a text binding
+ *
+ * @param {Binding} binding Binding configuration
+ * @param {PrimitiveValue | Node} value Content to insert
+ */
 function applyTextBinding(binding: Binding, value: PrimitiveValue | Node) {
   const parent = binding.node.parentNode;
   if (!parent) return;
@@ -205,6 +257,12 @@ function applyTextBinding(binding: Binding, value: PrimitiveValue | Node) {
   binding.node = node;
 }
 
+/**
+ * Applies a binding according to its type
+ *
+ * @param {Binding} binding Binding configuration
+ * @param {PrimitiveValue | Node} value Value to apply
+ */
 function applyBinding(binding: Binding, value: PrimitiveValue | Node) {
   switch (binding.type) {
     case 'attribute':
@@ -221,6 +279,19 @@ function applyBinding(binding: Binding, value: PrimitiveValue | Node) {
 
 const templateCache = new WeakMap<TemplateStringsArray, Node>();
 
+/**
+ * Template literal function to create reactive DOM elements
+ *
+ * @param {TemplateStringsArray} template Template string array
+ * @param {Array<TemplateValue>} values Values interpolated in the template
+ * @returns {Node} DOM node
+ *
+ * @example
+ * ```ts
+ * const [greeting, setGreeting] = createSignal('World');
+ * const element = html`<div>Hello ${greeting}!</div>`;
+ * ```
+ */
 export function html(template: TemplateStringsArray, ...values: TemplateValue[]): Node {
   if (!templateCache.has(template)) {
     const htmlString = template.reduce((acc, str, idx) => {

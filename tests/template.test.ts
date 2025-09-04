@@ -1,74 +1,7 @@
 import { fireEvent, getByRole, getByTestId, getByText } from '@testing-library/dom';
-import { describe, expect, it, test, vi } from 'vitest';
-import { createComputed, createEffect, createSignal } from '@/reactivity';
+import { describe, expect, it, vi } from 'vitest';
 import { html } from '@/template';
 import { render } from './utils';
-
-test('createSignal', () => {
-  const [count, setCount] = createSignal(0);
-  expect(count()).toEqual(0);
-  setCount(42);
-  expect(count()).toEqual(42);
-});
-
-test('createComputed', () => {
-  const [count, _setCount] = createSignal(21);
-  const doubleCount = createComputed(() => count() * 2);
-  expect(count()).toEqual(21);
-  expect(doubleCount()).toEqual(42);
-});
-
-test('createEffect', () => {
-  const [count, setCount] = createSignal(0);
-  let effectIdx = 0;
-  let cleanupIdx = 0;
-
-  createEffect(() => {
-    const value = count();
-    console.log('Count is', value);
-    effectIdx++;
-
-    return () => {
-      console.log('Count was', value);
-      cleanupIdx++;
-    };
-  });
-
-  expect(effectIdx).toEqual(1);
-  expect(cleanupIdx).toEqual(0);
-
-  for (let idx = 0; idx < 5; idx++) {
-    setCount(count() + 1);
-  }
-
-  expect(effectIdx).toEqual(6);
-  expect(cleanupIdx).toEqual(5);
-});
-
-test('disposeEffect', () => {
-  const [count, setCount] = createSignal(0);
-  let cleanupIdx = 0;
-
-  const disposeEffect = createEffect(() => {
-    const value = count();
-
-    return () => {
-      console.log('Count was', value);
-      cleanupIdx++;
-    };
-  });
-
-  expect(cleanupIdx).toEqual(0);
-
-  setCount(count() + 1);
-  disposeEffect();
-
-  for (let idx = 0; idx < 3; idx++) {
-    setCount(count() + 1);
-  }
-
-  expect(cleanupIdx).toEqual(2);
-});
 
 describe('Template System', () => {
   it('should renders with attributes', () => {
